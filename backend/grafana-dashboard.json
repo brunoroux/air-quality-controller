@@ -1,0 +1,271 @@
+{
+  "title": "Air Quality Monitor",
+  "uid": "air-quality",
+  "timezone": "browser",
+  "refresh": "5s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Temperature",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 0, "w": 12, "h": 8 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "celsius",
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "value": null, "color": "green" },
+              { "value": 26, "color": "yellow" },
+              { "value": 30, "color": "red" }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb" },
+          "query": "from(bucket: \"airquality\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"airquality\")\n  |> filter(fn: (r) => r._field == \"temperature\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Humidity",
+      "type": "timeseries",
+      "gridPos": { "x": 12, "y": 0, "w": 12, "h": 8 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "humidity",
+          "color": { "mode": "palette-classic" },
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "value": null, "color": "blue" },
+              { "value": 30, "color": "green" },
+              { "value": 60, "color": "yellow" },
+              { "value": 70, "color": "red" }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb" },
+          "query": "from(bucket: \"airquality\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"airquality\")\n  |> filter(fn: (r) => r._field == \"humidity\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Particulate Matter",
+      "type": "timeseries",
+      "gridPos": { "x": 0, "y": 8, "w": 16, "h": 10 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "conµgm3",
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "pm1" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "green", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "pm25" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "yellow", "mode": "fixed" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "pm10" },
+            "properties": [{ "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb" },
+          "query": "from(bucket: \"airquality\")\n  |> range(start: v.timeRangeStart, stop: v.timeRangeStop)\n  |> filter(fn: (r) => r._measurement == \"airquality\")\n  |> filter(fn: (r) => r._field == \"pm1\" or r._field == \"pm25\" or r._field == \"pm10\")\n  |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false)"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "PM2.5 Level",
+      "type": "gauge",
+      "gridPos": { "x": 16, "y": 8, "w": 4, "h": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "conµgm3",
+          "min": 0,
+          "max": 150,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "value": null, "color": "green" },
+              { "value": 12, "color": "super-light-yellow" },
+              { "value": 35, "color": "yellow" },
+              { "value": 55, "color": "orange" },
+              { "value": 100, "color": "red" }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb" },
+          "query": "from(bucket: \"airquality\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"airquality\")\n  |> filter(fn: (r) => r._field == \"pm25\")\n  |> last()"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "PM10 Level",
+      "type": "gauge",
+      "gridPos": { "x": 20, "y": 8, "w": 4, "h": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "conµgm3",
+          "min": 0,
+          "max": 300,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "value": null, "color": "green" },
+              { "value": 54, "color": "super-light-yellow" },
+              { "value": 100, "color": "yellow" },
+              { "value": 154, "color": "orange" },
+              { "value": 200, "color": "red" }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb" },
+          "query": "from(bucket: \"airquality\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"airquality\")\n  |> filter(fn: (r) => r._field == \"pm10\")\n  |> last()"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Air Quality Index",
+      "type": "stat",
+      "gridPos": { "x": 16, "y": 13, "w": 8, "h": 5 },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "type": "range", "options": { "from": 0, "to": 12, "result": { "text": "Good", "color": "green" } } },
+            { "type": "range", "options": { "from": 12, "to": 35, "result": { "text": "Moderate", "color": "yellow" } } },
+            { "type": "range", "options": { "from": 35, "to": 55, "result": { "text": "Unhealthy (Sensitive)", "color": "orange" } } },
+            { "type": "range", "options": { "from": 55, "to": 150, "result": { "text": "Unhealthy", "color": "red" } } },
+            { "type": "range", "options": { "from": 150, "to": 500, "result": { "text": "Very Unhealthy", "color": "dark-red" } } }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "value": null, "color": "green" },
+              { "value": 12, "color": "yellow" },
+              { "value": 35, "color": "orange" },
+              { "value": 55, "color": "red" },
+              { "value": 150, "color": "dark-red" }
+            ]
+          }
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb" },
+          "query": "from(bucket: \"airquality\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"airquality\")\n  |> filter(fn: (r) => r._field == \"pm25\")\n  |> last()"
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 7,
+      "title": "Current Values",
+      "type": "stat",
+      "gridPos": { "x": 0, "y": 18, "w": 24, "h": 4 },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "temperature" },
+            "properties": [
+              { "id": "unit", "value": "celsius" },
+              { "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "humidity" },
+            "properties": [
+              { "id": "unit", "value": "humidity" },
+              { "id": "color", "value": { "fixedColor": "blue", "mode": "fixed" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "pm1" },
+            "properties": [
+              { "id": "unit", "value": "conµgm3" },
+              { "id": "color", "value": { "fixedColor": "green", "mode": "fixed" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "pm25" },
+            "properties": [
+              { "id": "unit", "value": "conµgm3" },
+              { "id": "color", "value": { "fixedColor": "yellow", "mode": "fixed" } }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "pm10" },
+            "properties": [
+              { "id": "unit", "value": "conµgm3" },
+              { "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }
+            ]
+          }
+        ]
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "influxdb" },
+          "query": "from(bucket: \"airquality\")\n  |> range(start: -5m)\n  |> filter(fn: (r) => r._measurement == \"airquality\")\n  |> last()\n  |> keep(columns: [\"_field\", \"_value\"])"
+        }
+      ],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "orientation": "horizontal"
+      }
+    }
+  ],
+  "schemaVersion": 38
+}
